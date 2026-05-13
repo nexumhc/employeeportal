@@ -1,0 +1,1100 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>NexumHC Internal Portal</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3.19.0/dist/tabler-icons.min.css" />
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  :root {
+    --navy: #2d5a1b;
+    --navy-mid: #3a7024;
+    --blue: #4a8c2a;
+    --blue-light: #eaf4e3;
+    --teal: #0e7c6b;
+    --teal-light: #e0f5f1;
+    --amber: #e07b10;
+    --amber-light: #fff1e0;
+    --red: #991b1b;
+    --red-light: #fee2e2;
+    --green: #166534;
+    --green-light: #dcfce7;
+    --purple: #4c1d95;
+    --purple-light: #ede9fe;
+    --gray: #374151;
+    --gray-light: #f3f4f6;
+    --border: #e5e7eb;
+    --text: #111827;
+    --text-mid: #4b5563;
+    --text-light: #9ca3af;
+    --white: #ffffff;
+    --radius: 10px;
+    --radius-lg: 14px;
+    --shadow: 0 1px 4px rgba(0,0,0,0.07);
+    --shadow-md: 0 4px 16px rgba(0,0,0,0.10);
+  }
+  body { font-family: system-ui, -apple-system, "Segoe UI", sans-serif; background: #f0f2f5; color: var(--text); min-height: 100vh; }
+
+  /* TOPBAR */
+  .topbar {
+    background: var(--navy);
+    color: white;
+    padding: 0 28px;
+    height: 58px;
+    display: flex; align-items: center; justify-content: space-between;
+    position: sticky; top: 0; z-index: 100;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.18);
+  }
+  .topbar-brand { display: flex; align-items: center; gap: 10px; }
+  .topbar-brand .logo {
+    width: 32px; height: 32px; border-radius: 7px;
+    background: white; color: var(--navy);
+    display: flex; align-items: center; justify-content: center;
+    font-weight: 800; font-size: 13px; letter-spacing: -0.5px;
+  }
+  .topbar-brand .name { font-size: 15px; font-weight: 600; letter-spacing: -0.01em; }
+  .topbar-brand .sub { font-size: 12px; color: rgba(255,255,255,0.55); margin-left: 2px; }
+  .topbar-date { font-size: 12px; color: rgba(255,255,255,0.5); }
+
+  /* DEPT NAV */
+  .dept-nav {
+    background: var(--navy-mid);
+    padding: 0 28px;
+    display: flex; gap: 2px; overflow-x: auto;
+    scrollbar-width: none;
+  }
+  .dept-nav::-webkit-scrollbar { display: none; }
+  .dept-tab {
+    padding: 10px 16px; font-size: 13px; font-weight: 500;
+    color: rgba(255,255,255,0.6); background: none; border: none;
+    cursor: pointer; white-space: nowrap; border-bottom: 2px solid transparent;
+    transition: color 0.15s, border-color 0.15s; font-family: inherit;
+  }
+  .dept-tab:hover { color: rgba(255,255,255,0.9); }
+  .dept-tab.active { color: white; border-bottom-color: #f97316; }
+
+  /* MAIN */
+  .main { max-width: 1050px; margin: 0 auto; padding: 28px 20px 60px; }
+
+  /* DEPT PAGE */
+  .dept-page { display: none; }
+  .dept-page.active { display: block; }
+
+  .dept-header {
+    display: flex; align-items: center; gap: 14px;
+    margin-bottom: 24px; padding-bottom: 18px;
+    border-bottom: 1px solid var(--border);
+  }
+  .dept-icon {
+    width: 46px; height: 46px; border-radius: var(--radius);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 22px; flex-shrink: 0;
+  }
+  .dept-title { font-size: 22px; font-weight: 700; letter-spacing: -0.02em; }
+  .dept-sub { font-size: 13px; color: var(--text-mid); margin-top: 2px; }
+
+  /* GRID */
+  .section-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; margin-bottom: 24px; }
+  .section-grid.full { grid-template-columns: 1fr; }
+  @media (max-width: 680px) { .section-grid { grid-template-columns: 1fr; } }
+
+  /* SECTION CARD */
+  .section-card {
+    background: var(--white); border-radius: var(--radius-lg);
+    border: 1px solid var(--border); box-shadow: var(--shadow);
+    overflow: hidden;
+  }
+  .section-card-header {
+    padding: 14px 18px 12px;
+    border-bottom: 1px solid var(--border);
+    display: flex; align-items: center; gap: 8px;
+  }
+  .section-card-header i { font-size: 17px; }
+  .section-card-title { font-size: 13px; font-weight: 600; letter-spacing: 0.01em; text-transform: uppercase; color: var(--text-mid); }
+  .section-card-body { padding: 12px 0; }
+
+  /* ANNOUNCEMENTS */
+  .ann-item {
+    padding: 10px 18px; border-bottom: 1px solid var(--border);
+    display: flex; gap: 12px; align-items: flex-start;
+  }
+  .ann-item:last-child { border-bottom: none; }
+  .ann-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--blue); margin-top: 5px; flex-shrink: 0; }
+  .ann-dot.pinned { background: var(--amber); }
+  .ann-text { flex: 1; }
+  .ann-title { font-size: 13px; font-weight: 500; line-height: 1.4; }
+  .ann-meta { font-size: 11px; color: var(--text-light); margin-top: 3px; }
+  .ann-badge { font-size: 10px; padding: 2px 7px; border-radius: 20px; font-weight: 500; white-space: nowrap; margin-top: 5px; display: inline-block; }
+
+  /* TRAININGS / FILES */
+  .file-item {
+    padding: 9px 18px; border-bottom: 1px solid var(--border);
+    display: flex; align-items: center; gap: 11px;
+    text-decoration: none; color: var(--text);
+    transition: background 0.1s;
+  }
+  .file-item:last-child { border-bottom: none; }
+  .file-item:hover { background: #f0f9ec; }
+  .file-icon { width: 32px; height: 32px; border-radius: 6px; display: flex; align-items: center; justify-content: center; font-size: 16px; flex-shrink: 0; }
+  .file-info { flex: 1; min-width: 0; }
+  .file-name { font-size: 13px; font-weight: 500; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .file-meta { font-size: 11px; color: var(--text-light); margin-top: 2px; }
+  .file-arrow { color: var(--text-light); font-size: 14px; flex-shrink: 0; }
+
+  /* FOLDER GROUP */
+  .folder-group { border-bottom: 1px solid var(--border); }
+  .folder-group:last-child { border-bottom: none; }
+  .folder-header {
+    padding: 10px 18px; display: flex; align-items: center; gap: 10px;
+    cursor: pointer; user-select: none; transition: background 0.1s;
+    background: none; border: none; width: 100%; text-align: left; font-family: inherit;
+  }
+  .folder-header:hover { background: var(--gray-light); }
+  .folder-header i.ti-folder { color: #e07b10; font-size: 17px; }
+  .folder-name { font-size: 13px; font-weight: 600; flex: 1; }
+  .folder-count { font-size: 11px; color: var(--text-light); }
+  .folder-chevron { font-size: 13px; color: var(--text-light); transition: transform 0.2s; }
+  .folder-header.open .folder-chevron { transform: rotate(90deg); }
+  .folder-files { display: none; background: #fafafa; }
+  .folder-files.open { display: block; }
+  .folder-files .file-item { padding-left: 46px; }
+
+  /* CONTACTS */
+  .contact-item {
+    padding: 10px 18px; border-bottom: 1px solid var(--border);
+    display: flex; align-items: center; gap: 12px;
+  }
+  .contact-item:last-child { border-bottom: none; }
+  .contact-avatar {
+    width: 36px; height: 36px; border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 12px; font-weight: 600; flex-shrink: 0;
+  }
+  .contact-name { font-size: 13px; font-weight: 500; }
+  .contact-role { font-size: 11px; color: var(--text-mid); }
+  .contact-email { font-size: 11px; color: var(--blue); margin-top: 2px; }
+  .contact-links { display: flex; gap: 6px; margin-left: auto; }
+  .contact-link { font-size: 13px; color: var(--text-light); text-decoration: none; transition: color 0.1s; }
+  .contact-link:hover { color: var(--blue); }
+
+  /* EMPTY STATE */
+  .empty { padding: 24px 18px; text-align: center; color: var(--text-light); font-size: 13px; }
+  .empty i { font-size: 28px; display: block; margin-bottom: 8px; }
+
+  /* COLORS */
+  .c-blue { background: var(--blue-light); color: var(--blue); }
+  .c-teal { background: var(--teal-light); color: var(--teal); }
+  .c-amber { background: var(--amber-light); color: var(--amber); }
+  .c-red { background: var(--red-light); color: var(--red); }
+  .c-green { background: var(--green-light); color: var(--green); }
+  .c-purple { background: var(--purple-light); color: var(--purple); }
+  .c-gray { background: var(--gray-light); color: var(--gray); }
+
+  .edit-hint {
+    background: #fff1e0; border: 1px solid #f97316; border-radius: var(--radius);
+    padding: 12px 16px; font-size: 12px; color: #b45309; margin-bottom: 20px;
+    display: flex; gap: 8px; align-items: flex-start;
+  }
+  .edit-hint i { font-size: 16px; flex-shrink: 0; margin-top: 1px; }
+</style>
+</head>
+<body>
+
+<div class="topbar">
+  <div class="topbar-brand">
+    <div class="logo">NH</div>
+    <div>
+      <div class="name">NexumHC</div>
+      <div class="sub">Internal Staff Portal</div>
+    </div>
+  </div>
+  <div class="topbar-date" id="topbar-date"></div>
+</div>
+
+<div class="dept-nav" id="dept-nav">
+  <button class="dept-tab active" onclick="showDept('all-staff', this)">🏢 All Staff</button>
+  <button class="dept-tab" onclick="showDept('onboarding', this)">🌱 Onboarding</button>
+  <button class="dept-tab" onclick="showDept('therapists', this)">🧠 Therapists</button>
+  <button class="dept-tab" onclick="showDept('intake', this)">📋 Intake</button>
+  <button class="dept-tab" onclick="showDept('billing', this)">💳 Billing</button>
+  <button class="dept-tab" onclick="showDept('admin', this)">⚙️ Admin & Operations</button>
+  <button class="dept-tab" onclick="showDept('supervisors', this)">🎓 Clinical Supervisors</button>
+</div>
+
+<div class="main">
+
+  <!-- EDIT HINT -->
+  <div class="edit-hint">
+    <i class="ti ti-info-circle"></i>
+    <div><strong>How to update this portal:</strong> Open this HTML file in any text editor (Notepad, TextEdit, or VS Code). Search for the department name to find the section you want to edit — announcements, file links, and contacts are all clearly labeled with comments. Replace the placeholder links with your real Google Drive URLs.</div>
+  </div>
+
+  <!-- ═══════════════════════════════════ ALL STAFF ═══════════════════════════════════ -->
+  <div class="dept-page active" id="dept-all-staff">
+    <div class="dept-header">
+      <div class="dept-icon c-blue"><i class="ti ti-building"></i></div>
+      <div>
+        <div class="dept-title">All Staff</div>
+        <div class="dept-sub">Company-wide announcements, shared resources, and team contacts</div>
+      </div>
+    </div>
+
+    <div class="section-grid">
+      <div class="section-card">
+        <div class="section-card-header c-blue">
+          <i class="ti ti-speakerphone" style="color:var(--blue)"></i>
+          <span class="section-card-title">Announcements</span>
+        </div>
+        <div class="section-card-body">
+          <!-- ANNOUNCEMENTS: Add/edit items below. Copy an ann-item block to add more. -->
+          <div class="ann-item">
+            <div class="ann-dot pinned"></div>
+            <div class="ann-text">
+              <div class="ann-title">Q3 All-Hands Meeting — June 5th, 2PM CT</div>
+              <div class="ann-meta">May 12, 2026 · Leadership</div>
+              <span class="ann-badge c-amber">📌 Pinned</span>
+            </div>
+          </div>
+          <div class="ann-item">
+            <div class="ann-dot"></div>
+            <div class="ann-text">
+              <div class="ann-title">Open Enrollment closes June 15 — log in to update your benefits</div>
+              <div class="ann-meta">May 8, 2026 · HR</div>
+              <span class="ann-badge c-blue">Benefits</span>
+            </div>
+          </div>
+          <div class="ann-item">
+            <div class="ann-dot"></div>
+            <div class="ann-text">
+              <div class="ann-title">Office closed Memorial Day, May 26</div>
+              <div class="ann-meta">Apr 25, 2026 · HR</div>
+              <span class="ann-badge c-gray">Holiday</span>
+            </div>
+          </div>
+          <div class="ann-item">
+            <div class="ann-dot"></div>
+            <div class="ann-text">
+              <div class="ann-title">PTO requests must now be submitted via Paycom (effective June 1)</div>
+              <div class="ann-meta">May 1, 2026 · HR</div>
+              <span class="ann-badge c-green">Policy Update</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="section-card">
+        <div class="section-card-header">
+          <i class="ti ti-users" style="color:var(--teal)"></i>
+          <span class="section-card-title">Key Contacts</span>
+        </div>
+        <div class="section-card-body">
+          <!-- CONTACTS: Edit names, roles, emails. Add contact-item blocks to add more. -->
+          <div class="contact-item">
+            <div class="contact-avatar c-red">SC</div>
+            <div>
+              <div class="contact-name">Sarah Chen</div>
+              <div class="contact-role">Operations Manager</div>
+              <div class="contact-email">s.chen@nexumhc.com</div>
+            </div>
+          </div>
+          <div class="contact-item">
+            <div class="contact-avatar c-green">MW</div>
+            <div>
+              <div class="contact-name">Marcus Williams</div>
+              <div class="contact-role">HR Generalist</div>
+              <div class="contact-email">m.williams@nexumhc.com</div>
+            </div>
+          </div>
+          <div class="contact-item">
+            <div class="contact-avatar c-blue">DM</div>
+            <div>
+              <div class="contact-name">Devon Marsh</div>
+              <div class="contact-role">IT Administrator</div>
+              <div class="contact-email">d.marsh@nexumhc.com</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="section-card">
+      <div class="section-card-header">
+        <i class="ti ti-folder-open" style="color:var(--amber)"></i>
+        <span class="section-card-title">Shared Resources</span>
+      </div>
+      <div class="section-card-body">
+        <!-- TRAININGS: Replace # with your real Google Drive or document links -->
+        <div class="folder-group">
+          <button class="folder-header" onclick="toggleFolder(this)">
+            <i class="ti ti-folder"></i>
+            <span class="folder-name">HR & Benefits</span>
+            <span class="folder-count">3 files</span>
+            <i class="ti ti-chevron-right folder-chevron"></i>
+          </button>
+          <div class="folder-files">
+            <a class="file-item" href="#" target="_blank">
+              <div class="file-icon c-blue"><i class="ti ti-file-text"></i></div>
+              <div class="file-info"><div class="file-name">Employee Handbook 2026</div><div class="file-meta">Google Doc · Updated Jan 2026</div></div>
+              <i class="ti ti-external-link file-arrow"></i>
+            </a>
+            <a class="file-item" href="#" target="_blank">
+              <div class="file-icon c-green"><i class="ti ti-heart"></i></div>
+              <div class="file-info"><div class="file-name">Benefits Summary & Enrollment Guide</div><div class="file-meta">PDF · Updated Feb 2026</div></div>
+              <i class="ti ti-external-link file-arrow"></i>
+            </a>
+            <a class="file-item" href="#" target="_blank">
+              <div class="file-icon c-amber"><i class="ti ti-calendar-off"></i></div>
+              <div class="file-info"><div class="file-name">PTO & Leave Policy</div><div class="file-meta">Google Doc · Updated Mar 2026</div></div>
+              <i class="ti ti-external-link file-arrow"></i>
+            </a>
+          </div>
+        </div>
+        <div class="folder-group">
+          <button class="folder-header" onclick="toggleFolder(this)">
+            <i class="ti ti-folder"></i>
+            <span class="folder-name">Compliance & Required Trainings</span>
+            <span class="folder-count">2 files</span>
+            <i class="ti ti-chevron-right folder-chevron"></i>
+          </button>
+          <div class="folder-files">
+            <a class="file-item" href="#" target="_blank">
+              <div class="file-icon c-red"><i class="ti ti-shield"></i></div>
+              <div class="file-info"><div class="file-name">HIPAA Training 2026</div><div class="file-meta">Video · 45 min</div></div>
+              <i class="ti ti-external-link file-arrow"></i>
+            </a>
+            <a class="file-item" href="#" target="_blank">
+              <div class="file-icon c-purple"><i class="ti ti-certificate"></i></div>
+              <div class="file-info"><div class="file-name">Mandatory Reporter Training</div><div class="file-meta">Video · 30 min</div></div>
+              <i class="ti ti-external-link file-arrow"></i>
+            </a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══════════════════════════════════ ONBOARDING ═══════════════════════════════════ -->
+  <div class="dept-page" id="dept-onboarding">
+    <div class="dept-header">
+      <div class="dept-icon c-green"><i class="ti ti-plant"></i></div>
+      <div>
+        <div class="dept-title">Onboarding</div>
+        <div class="dept-sub">Everything new team members need to get started</div>
+      </div>
+    </div>
+    <div class="section-grid">
+      <div class="section-card">
+        <div class="section-card-header">
+          <i class="ti ti-speakerphone" style="color:var(--blue)"></i>
+          <span class="section-card-title">Announcements</span>
+        </div>
+        <div class="section-card-body">
+          <div class="ann-item">
+            <div class="ann-dot pinned"></div>
+            <div class="ann-text">
+              <div class="ann-title">Welcome to NexumHC! Start with the New Hire Checklist below.</div>
+              <div class="ann-meta">Pinned · HR</div>
+              <span class="ann-badge c-amber">📌 Start Here</span>
+            </div>
+          </div>
+          <div class="ann-item">
+            <div class="ann-dot"></div>
+            <div class="ann-text">
+              <div class="ann-title">IT setup requests — contact Devon Marsh within your first week</div>
+              <div class="ann-meta">Ongoing · IT</div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="section-card">
+        <div class="section-card-header">
+          <i class="ti ti-users" style="color:var(--teal)"></i>
+          <span class="section-card-title">Your Onboarding Contacts</span>
+        </div>
+        <div class="section-card-body">
+          <div class="contact-item">
+            <div class="contact-avatar c-green">MW</div>
+            <div>
+              <div class="contact-name">Marcus Williams</div>
+              <div class="contact-role">HR — Onboarding Lead</div>
+              <div class="contact-email">m.williams@nexumhc.com</div>
+            </div>
+          </div>
+          <div class="contact-item">
+            <div class="contact-avatar c-blue">DM</div>
+            <div>
+              <div class="contact-name">Devon Marsh</div>
+              <div class="contact-role">IT — System Access</div>
+              <div class="contact-email">d.marsh@nexumhc.com</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="section-card">
+      <div class="section-card-header">
+        <i class="ti ti-folder-open" style="color:var(--amber)"></i>
+        <span class="section-card-title">Onboarding Documents & Trainings</span>
+      </div>
+      <div class="section-card-body">
+        <div class="folder-group">
+          <button class="folder-header" onclick="toggleFolder(this)">
+            <i class="ti ti-folder"></i>
+            <span class="folder-name">New Hire Checklist & Forms</span>
+            <span class="folder-count">3 files</span>
+            <i class="ti ti-chevron-right folder-chevron"></i>
+          </button>
+          <div class="folder-files">
+            <a class="file-item" href="#" target="_blank">
+              <div class="file-icon c-green"><i class="ti ti-checkbox"></i></div>
+              <div class="file-info"><div class="file-name">New Hire Checklist</div><div class="file-meta">Google Doc</div></div>
+              <i class="ti ti-external-link file-arrow"></i>
+            </a>
+            <a class="file-item" href="#" target="_blank">
+              <div class="file-icon c-blue"><i class="ti ti-file-text"></i></div>
+              <div class="file-info"><div class="file-name">Direct Deposit & Payroll Setup</div><div class="file-meta">PDF Form</div></div>
+              <i class="ti ti-external-link file-arrow"></i>
+            </a>
+            <a class="file-item" href="#" target="_blank">
+              <div class="file-icon c-amber"><i class="ti ti-id-badge"></i></div>
+              <div class="file-info"><div class="file-name">Benefits Enrollment Instructions</div><div class="file-meta">PDF</div></div>
+              <i class="ti ti-external-link file-arrow"></i>
+            </a>
+          </div>
+        </div>
+        <div class="folder-group">
+          <button class="folder-header" onclick="toggleFolder(this)">
+            <i class="ti ti-folder"></i>
+            <span class="folder-name">Required First-Week Trainings</span>
+            <span class="folder-count">3 files</span>
+            <i class="ti ti-chevron-right folder-chevron"></i>
+          </button>
+          <div class="folder-files">
+            <a class="file-item" href="#" target="_blank">
+              <div class="file-icon c-red"><i class="ti ti-shield"></i></div>
+              <div class="file-info"><div class="file-name">HIPAA Training</div><div class="file-meta">Video · 45 min</div></div>
+              <i class="ti ti-external-link file-arrow"></i>
+            </a>
+            <a class="file-item" href="#" target="_blank">
+              <div class="file-icon c-purple"><i class="ti ti-certificate"></i></div>
+              <div class="file-info"><div class="file-name">Mandatory Reporter Training</div><div class="file-meta">Video · 30 min</div></div>
+              <i class="ti ti-external-link file-arrow"></i>
+            </a>
+            <a class="file-item" href="#" target="_blank">
+              <div class="file-icon c-blue"><i class="ti ti-building"></i></div>
+              <div class="file-info"><div class="file-name">NexumHC Culture & Values Overview</div><div class="file-meta">Slides</div></div>
+              <i class="ti ti-external-link file-arrow"></i>
+            </a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══════════════════════════════════ THERAPISTS ═══════════════════════════════════ -->
+  <div class="dept-page" id="dept-therapists">
+    <div class="dept-header">
+      <div class="dept-icon c-purple"><i class="ti ti-brain"></i></div>
+      <div>
+        <div class="dept-title">Therapists</div>
+        <div class="dept-sub">Clinical trainings, documentation resources, and team contacts</div>
+      </div>
+    </div>
+    <div class="section-grid">
+      <div class="section-card">
+        <div class="section-card-header">
+          <i class="ti ti-speakerphone" style="color:var(--blue)"></i>
+          <span class="section-card-title">Announcements</span>
+        </div>
+        <div class="section-card-body">
+          <div class="ann-item">
+            <div class="ann-dot pinned"></div>
+            <div class="ann-text">
+              <div class="ann-title">June supervision schedule posted — check with your supervisor</div>
+              <div class="ann-meta">May 10, 2026 · Clinical</div>
+              <span class="ann-badge c-amber">📌 Pinned</span>
+            </div>
+          </div>
+          <div class="ann-item">
+            <div class="ann-dot"></div>
+            <div class="ann-text">
+              <div class="ann-title">Progress note deadlines — all notes due within 24 hrs of session</div>
+              <div class="ann-meta">Ongoing · Clinical Ops</div>
+              <span class="ann-badge c-red">Reminder</span>
+            </div>
+          </div>
+          <div class="ann-item">
+            <div class="ann-dot"></div>
+            <div class="ann-text">
+              <div class="ann-title">New CBT resource guides added to the training folder</div>
+              <div class="ann-meta">May 5, 2026 · Training</div>
+              <span class="ann-badge c-green">New Resource</span>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="section-card">
+        <div class="section-card-header">
+          <i class="ti ti-users" style="color:var(--teal)"></i>
+          <span class="section-card-title">Contacts</span>
+        </div>
+        <div class="section-card-body">
+          <div class="contact-item">
+            <div class="contact-avatar c-purple">CS</div>
+            <div>
+              <div class="contact-name">Clinical Supervisor</div>
+              <div class="contact-role">Supervision & Licensure</div>
+              <div class="contact-email">supervisor@nexumhc.com</div>
+            </div>
+          </div>
+          <div class="contact-item">
+            <div class="contact-avatar c-green">MW</div>
+            <div>
+              <div class="contact-name">Marcus Williams</div>
+              <div class="contact-role">HR — Credentialing & HR</div>
+              <div class="contact-email">m.williams@nexumhc.com</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="section-card">
+      <div class="section-card-header">
+        <i class="ti ti-folder-open" style="color:var(--amber)"></i>
+        <span class="section-card-title">Trainings & Clinical Resources</span>
+      </div>
+      <div class="section-card-body">
+        <div class="folder-group">
+          <button class="folder-header" onclick="toggleFolder(this)">
+            <i class="ti ti-folder"></i>
+            <span class="folder-name">Clinical Trainings</span>
+            <span class="folder-count">3 files</span>
+            <i class="ti ti-chevron-right folder-chevron"></i>
+          </button>
+          <div class="folder-files">
+            <a class="file-item" href="#" target="_blank">
+              <div class="file-icon c-purple"><i class="ti ti-player-play"></i></div>
+              <div class="file-info"><div class="file-name">CBT Fundamentals Training</div><div class="file-meta">Video · 60 min</div></div>
+              <i class="ti ti-external-link file-arrow"></i>
+            </a>
+            <a class="file-item" href="#" target="_blank">
+              <div class="file-icon c-purple"><i class="ti ti-player-play"></i></div>
+              <div class="file-info"><div class="file-name">Trauma-Informed Care Overview</div><div class="file-meta">Video · 45 min</div></div>
+              <i class="ti ti-external-link file-arrow"></i>
+            </a>
+            <a class="file-item" href="#" target="_blank">
+              <div class="file-icon c-blue"><i class="ti ti-file-text"></i></div>
+              <div class="file-info"><div class="file-name">Crisis Intervention Protocol</div><div class="file-meta">Google Doc</div></div>
+              <i class="ti ti-external-link file-arrow"></i>
+            </a>
+          </div>
+        </div>
+        <div class="folder-group">
+          <button class="folder-header" onclick="toggleFolder(this)">
+            <i class="ti ti-folder"></i>
+            <span class="folder-name">Documentation & Templates</span>
+            <span class="folder-count">3 files</span>
+            <i class="ti ti-chevron-right folder-chevron"></i>
+          </button>
+          <div class="folder-files">
+            <a class="file-item" href="#" target="_blank">
+              <div class="file-icon c-teal"><i class="ti ti-notes"></i></div>
+              <div class="file-info"><div class="file-name">Progress Note Template</div><div class="file-meta">Google Doc</div></div>
+              <i class="ti ti-external-link file-arrow"></i>
+            </a>
+            <a class="file-item" href="#" target="_blank">
+              <div class="file-icon c-teal"><i class="ti ti-notes"></i></div>
+              <div class="file-info"><div class="file-name">Treatment Plan Template</div><div class="file-meta">Google Doc</div></div>
+              <i class="ti ti-external-link file-arrow"></i>
+            </a>
+            <a class="file-item" href="#" target="_blank">
+              <div class="file-icon c-teal"><i class="ti ti-notes"></i></div>
+              <div class="file-info"><div class="file-name">Discharge Summary Template</div><div class="file-meta">Google Doc</div></div>
+              <i class="ti ti-external-link file-arrow"></i>
+            </a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══════════════════════════════════ INTAKE ═══════════════════════════════════ -->
+  <div class="dept-page" id="dept-intake">
+    <div class="dept-header">
+      <div class="dept-icon c-teal"><i class="ti ti-clipboard-list"></i></div>
+      <div>
+        <div class="dept-title">Intake</div>
+        <div class="dept-sub">Intake procedures, scripts, and client onboarding resources</div>
+      </div>
+    </div>
+    <div class="section-grid">
+      <div class="section-card">
+        <div class="section-card-header">
+          <i class="ti ti-speakerphone" style="color:var(--blue)"></i>
+          <span class="section-card-title">Announcements</span>
+        </div>
+        <div class="section-card-body">
+          <div class="ann-item">
+            <div class="ann-dot pinned"></div>
+            <div class="ann-text">
+              <div class="ann-title">Updated insurance verification checklist — effective immediately</div>
+              <div class="ann-meta">May 9, 2026 · Operations</div>
+              <span class="ann-badge c-amber">📌 Updated</span>
+            </div>
+          </div>
+          <div class="ann-item">
+            <div class="ann-dot"></div>
+            <div class="ann-text">
+              <div class="ann-title">New referral intake form launched — old form retired May 31</div>
+              <div class="ann-meta">May 3, 2026 · Admin</div>
+              <span class="ann-badge c-red">Action Required</span>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="section-card">
+        <div class="section-card-header">
+          <i class="ti ti-users" style="color:var(--teal)"></i>
+          <span class="section-card-title">Contacts</span>
+        </div>
+        <div class="section-card-body">
+          <div class="contact-item">
+            <div class="contact-avatar c-teal">IL</div>
+            <div>
+              <div class="contact-name">Intake Lead</div>
+              <div class="contact-role">Intake Coordinator</div>
+              <div class="contact-email">intake@nexumhc.com</div>
+            </div>
+          </div>
+          <div class="contact-item">
+            <div class="contact-avatar c-red">SC</div>
+            <div>
+              <div class="contact-name">Sarah Chen</div>
+              <div class="contact-role">Operations — Escalations</div>
+              <div class="contact-email">s.chen@nexumhc.com</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="section-card">
+      <div class="section-card-header">
+        <i class="ti ti-folder-open" style="color:var(--amber)"></i>
+        <span class="section-card-title">Trainings & Intake Resources</span>
+      </div>
+      <div class="section-card-body">
+        <div class="folder-group">
+          <button class="folder-header" onclick="toggleFolder(this)">
+            <i class="ti ti-folder"></i>
+            <span class="folder-name">Intake Procedures</span>
+            <span class="folder-count">3 files</span>
+            <i class="ti ti-chevron-right folder-chevron"></i>
+          </button>
+          <div class="folder-files">
+            <a class="file-item" href="#" target="_blank">
+              <div class="file-icon c-teal"><i class="ti ti-file-text"></i></div>
+              <div class="file-info"><div class="file-name">Intake Call Script</div><div class="file-meta">Google Doc</div></div>
+              <i class="ti ti-external-link file-arrow"></i>
+            </a>
+            <a class="file-item" href="#" target="_blank">
+              <div class="file-icon c-teal"><i class="ti ti-file-text"></i></div>
+              <div class="file-info"><div class="file-name">Insurance Verification Checklist</div><div class="file-meta">Google Sheet</div></div>
+              <i class="ti ti-external-link file-arrow"></i>
+            </a>
+            <a class="file-item" href="#" target="_blank">
+              <div class="file-icon c-teal"><i class="ti ti-file-text"></i></div>
+              <div class="file-info"><div class="file-name">New Client Intake Form</div><div class="file-meta">Google Form</div></div>
+              <i class="ti ti-external-link file-arrow"></i>
+            </a>
+          </div>
+        </div>
+        <div class="folder-group">
+          <button class="folder-header" onclick="toggleFolder(this)">
+            <i class="ti ti-folder"></i>
+            <span class="folder-name">Training Videos</span>
+            <span class="folder-count">2 files</span>
+            <i class="ti ti-chevron-right folder-chevron"></i>
+          </button>
+          <div class="folder-files">
+            <a class="file-item" href="#" target="_blank">
+              <div class="file-icon c-blue"><i class="ti ti-player-play"></i></div>
+              <div class="file-info"><div class="file-name">Intake Process Walkthrough</div><div class="file-meta">Video · 20 min</div></div>
+              <i class="ti ti-external-link file-arrow"></i>
+            </a>
+            <a class="file-item" href="#" target="_blank">
+              <div class="file-icon c-blue"><i class="ti ti-player-play"></i></div>
+              <div class="file-info"><div class="file-name">Handling Difficult Intake Calls</div><div class="file-meta">Video · 15 min</div></div>
+              <i class="ti ti-external-link file-arrow"></i>
+            </a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══════════════════════════════════ BILLING ═══════════════════════════════════ -->
+  <div class="dept-page" id="dept-billing">
+    <div class="dept-header">
+      <div class="dept-icon c-amber"><i class="ti ti-credit-card"></i></div>
+      <div>
+        <div class="dept-title">Billing</div>
+        <div class="dept-sub">Billing procedures, coding resources, and payer contacts</div>
+      </div>
+    </div>
+    <div class="section-grid">
+      <div class="section-card">
+        <div class="section-card-header">
+          <i class="ti ti-speakerphone" style="color:var(--blue)"></i>
+          <span class="section-card-title">Announcements</span>
+        </div>
+        <div class="section-card-body">
+          <div class="ann-item">
+            <div class="ann-dot pinned"></div>
+            <div class="ann-text">
+              <div class="ann-title">Medicaid billing codes updated for Q2 2026 — see updated guide below</div>
+              <div class="ann-meta">May 1, 2026 · Billing</div>
+              <span class="ann-badge c-amber">📌 Updated</span>
+            </div>
+          </div>
+          <div class="ann-item">
+            <div class="ann-dot"></div>
+            <div class="ann-text">
+              <div class="ann-title">Claim submission deadline: 5th of each month for prior month sessions</div>
+              <div class="ann-meta">Ongoing · Billing</div>
+              <span class="ann-badge c-red">Deadline</span>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="section-card">
+        <div class="section-card-header">
+          <i class="ti ti-users" style="color:var(--teal)"></i>
+          <span class="section-card-title">Contacts</span>
+        </div>
+        <div class="section-card-body">
+          <div class="contact-item">
+            <div class="contact-avatar c-amber">BL</div>
+            <div>
+              <div class="contact-name">Billing Lead</div>
+              <div class="contact-role">Billing Coordinator</div>
+              <div class="contact-email">billing@nexumhc.com</div>
+            </div>
+          </div>
+          <div class="contact-item">
+            <div class="contact-avatar c-red">SC</div>
+            <div>
+              <div class="contact-name">Sarah Chen</div>
+              <div class="contact-role">Operations — Finance</div>
+              <div class="contact-email">s.chen@nexumhc.com</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="section-card">
+      <div class="section-card-header">
+        <i class="ti ti-folder-open" style="color:var(--amber)"></i>
+        <span class="section-card-title">Billing Resources & Trainings</span>
+      </div>
+      <div class="section-card-body">
+        <div class="folder-group">
+          <button class="folder-header" onclick="toggleFolder(this)">
+            <i class="ti ti-folder"></i>
+            <span class="folder-name">Billing Procedures</span>
+            <span class="folder-count">3 files</span>
+            <i class="ti ti-chevron-right folder-chevron"></i>
+          </button>
+          <div class="folder-files">
+            <a class="file-item" href="#" target="_blank">
+              <div class="file-icon c-amber"><i class="ti ti-file-text"></i></div>
+              <div class="file-info"><div class="file-name">CPT Code Reference Guide 2026</div><div class="file-meta">Google Sheet · Updated May 2026</div></div>
+              <i class="ti ti-external-link file-arrow"></i>
+            </a>
+            <a class="file-item" href="#" target="_blank">
+              <div class="file-icon c-amber"><i class="ti ti-file-text"></i></div>
+              <div class="file-info"><div class="file-name">Claims Submission SOP</div><div class="file-meta">Google Doc</div></div>
+              <i class="ti ti-external-link file-arrow"></i>
+            </a>
+            <a class="file-item" href="#" target="_blank">
+              <div class="file-icon c-amber"><i class="ti ti-file-text"></i></div>
+              <div class="file-info"><div class="file-name">Denial Management Checklist</div><div class="file-meta">Google Doc</div></div>
+              <i class="ti ti-external-link file-arrow"></i>
+            </a>
+          </div>
+        </div>
+        <div class="folder-group">
+          <button class="folder-header" onclick="toggleFolder(this)">
+            <i class="ti ti-folder"></i>
+            <span class="folder-name">Payer-Specific Guides</span>
+            <span class="folder-count">2 files</span>
+            <i class="ti ti-chevron-right folder-chevron"></i>
+          </button>
+          <div class="folder-files">
+            <a class="file-item" href="#" target="_blank">
+              <div class="file-icon c-blue"><i class="ti ti-building"></i></div>
+              <div class="file-info"><div class="file-name">Medicaid Billing Guide</div><div class="file-meta">PDF</div></div>
+              <i class="ti ti-external-link file-arrow"></i>
+            </a>
+            <a class="file-item" href="#" target="_blank">
+              <div class="file-icon c-blue"><i class="ti ti-building"></i></div>
+              <div class="file-info"><div class="file-name">BlueCross Billing Guide</div><div class="file-meta">PDF</div></div>
+              <i class="ti ti-external-link file-arrow"></i>
+            </a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══════════════════════════════════ ADMIN & OPERATIONS ═══════════════════════════════════ -->
+  <div class="dept-page" id="dept-admin">
+    <div class="dept-header">
+      <div class="dept-icon c-gray"><i class="ti ti-settings"></i></div>
+      <div>
+        <div class="dept-title">Admin & Operations</div>
+        <div class="dept-sub">Office procedures, vendor contacts, and operational resources</div>
+      </div>
+    </div>
+    <div class="section-grid">
+      <div class="section-card">
+        <div class="section-card-header">
+          <i class="ti ti-speakerphone" style="color:var(--blue)"></i>
+          <span class="section-card-title">Announcements</span>
+        </div>
+        <div class="section-card-body">
+          <div class="ann-item">
+            <div class="ann-dot pinned"></div>
+            <div class="ann-text">
+              <div class="ann-title">Paycom payroll deadline — timesheets due every other Thursday by 5PM</div>
+              <div class="ann-meta">Ongoing · Payroll</div>
+              <span class="ann-badge c-amber">📌 Recurring</span>
+            </div>
+          </div>
+          <div class="ann-item">
+            <div class="ann-dot"></div>
+            <div class="ann-text">
+              <div class="ann-title">New vendor contract process — all contracts over $500 require approval</div>
+              <div class="ann-meta">Apr 28, 2026 · Operations</div>
+              <span class="ann-badge c-red">Policy Update</span>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="section-card">
+        <div class="section-card-header">
+          <i class="ti ti-users" style="color:var(--teal)"></i>
+          <span class="section-card-title">Contacts</span>
+        </div>
+        <div class="section-card-body">
+          <div class="contact-item">
+            <div class="contact-avatar c-red">SC</div>
+            <div>
+              <div class="contact-name">Sarah Chen</div>
+              <div class="contact-role">Operations Manager</div>
+              <div class="contact-email">s.chen@nexumhc.com</div>
+            </div>
+          </div>
+          <div class="contact-item">
+            <div class="contact-avatar c-green">MW</div>
+            <div>
+              <div class="contact-name">Marcus Williams</div>
+              <div class="contact-role">HR & Payroll</div>
+              <div class="contact-email">m.williams@nexumhc.com</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="section-card">
+      <div class="section-card-header">
+        <i class="ti ti-folder-open" style="color:var(--amber)"></i>
+        <span class="section-card-title">Operations Resources</span>
+      </div>
+      <div class="section-card-body">
+        <div class="folder-group">
+          <button class="folder-header" onclick="toggleFolder(this)">
+            <i class="ti ti-folder"></i>
+            <span class="folder-name">Payroll & HR Procedures</span>
+            <span class="folder-count">3 files</span>
+            <i class="ti ti-chevron-right folder-chevron"></i>
+          </button>
+          <div class="folder-files">
+            <a class="file-item" href="#" target="_blank">
+              <div class="file-icon c-gray"><i class="ti ti-cash"></i></div>
+              <div class="file-info"><div class="file-name">Paycom Payroll Processing Guide</div><div class="file-meta">Google Doc</div></div>
+              <i class="ti ti-external-link file-arrow"></i>
+            </a>
+            <a class="file-item" href="#" target="_blank">
+              <div class="file-icon c-gray"><i class="ti ti-calendar"></i></div>
+              <div class="file-info"><div class="file-name">2026 Payroll Calendar</div><div class="file-meta">PDF</div></div>
+              <i class="ti ti-external-link file-arrow"></i>
+            </a>
+            <a class="file-item" href="#" target="_blank">
+              <div class="file-icon c-gray"><i class="ti ti-file-text"></i></div>
+              <div class="file-info"><div class="file-name">Offboarding Checklist</div><div class="file-meta">Google Doc</div></div>
+              <i class="ti ti-external-link file-arrow"></i>
+            </a>
+          </div>
+        </div>
+        <div class="folder-group">
+          <button class="folder-header" onclick="toggleFolder(this)">
+            <i class="ti ti-folder"></i>
+            <span class="folder-name">Office & Vendor</span>
+            <span class="folder-count">2 files</span>
+            <i class="ti ti-chevron-right folder-chevron"></i>
+          </button>
+          <div class="folder-files">
+            <a class="file-item" href="#" target="_blank">
+              <div class="file-icon c-blue"><i class="ti ti-building"></i></div>
+              <div class="file-info"><div class="file-name">Vendor Contact Directory</div><div class="file-meta">Google Sheet</div></div>
+              <i class="ti ti-external-link file-arrow"></i>
+            </a>
+            <a class="file-item" href="#" target="_blank">
+              <div class="file-icon c-blue"><i class="ti ti-file-text"></i></div>
+              <div class="file-info"><div class="file-name">Expense Reimbursement Form</div><div class="file-meta">Google Form</div></div>
+              <i class="ti ti-external-link file-arrow"></i>
+            </a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══════════════════════════════════ CLINICAL SUPERVISORS ═══════════════════════════════════ -->
+  <div class="dept-page" id="dept-supervisors">
+    <div class="dept-header">
+      <div class="dept-icon c-blue"><i class="ti ti-school"></i></div>
+      <div>
+        <div class="dept-title">Clinical Supervisors</div>
+        <div class="dept-sub">Supervision resources, documentation, and leadership contacts</div>
+      </div>
+    </div>
+    <div class="section-grid">
+      <div class="section-card">
+        <div class="section-card-header">
+          <i class="ti ti-speakerphone" style="color:var(--blue)"></i>
+          <span class="section-card-title">Announcements</span>
+        </div>
+        <div class="section-card-body">
+          <div class="ann-item">
+            <div class="ann-dot pinned"></div>
+            <div class="ann-text">
+              <div class="ann-title">Q2 supervision logs due June 30 — submit via shared folder</div>
+              <div class="ann-meta">May 11, 2026 · Clinical Ops</div>
+              <span class="ann-badge c-amber">📌 Deadline</span>
+            </div>
+          </div>
+          <div class="ann-item">
+            <div class="ann-dot"></div>
+            <div class="ann-text">
+              <div class="ann-title">Updated supervisee caseload limits — max 8 supervisees per supervisor</div>
+              <div class="ann-meta">Apr 30, 2026 · Leadership</div>
+              <span class="ann-badge c-red">Policy Update</span>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="section-card">
+        <div class="section-card-header">
+          <i class="ti ti-users" style="color:var(--teal)"></i>
+          <span class="section-card-title">Contacts</span>
+        </div>
+        <div class="section-card-body">
+          <div class="contact-item">
+            <div class="contact-avatar c-red">SC</div>
+            <div>
+              <div class="contact-name">Sarah Chen</div>
+              <div class="contact-role">Operations — Clinical Admin</div>
+              <div class="contact-email">s.chen@nexumhc.com</div>
+            </div>
+          </div>
+          <div class="contact-item">
+            <div class="contact-avatar c-green">MW</div>
+            <div>
+              <div class="contact-name">Marcus Williams</div>
+              <div class="contact-role">HR — Credentialing</div>
+              <div class="contact-email">m.williams@nexumhc.com</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="section-card">
+      <div class="section-card-header">
+        <i class="ti ti-folder-open" style="color:var(--amber)"></i>
+        <span class="section-card-title">Supervisor Resources & Trainings</span>
+      </div>
+      <div class="section-card-body">
+        <div class="folder-group">
+          <button class="folder-header" onclick="toggleFolder(this)">
+            <i class="ti ti-folder"></i>
+            <span class="folder-name">Supervision Documents</span>
+            <span class="folder-count">3 files</span>
+            <i class="ti ti-chevron-right folder-chevron"></i>
+          </button>
+          <div class="folder-files">
+            <a class="file-item" href="#" target="_blank">
+              <div class="file-icon c-blue"><i class="ti ti-file-text"></i></div>
+              <div class="file-info"><div class="file-name">Supervision Log Template</div><div class="file-meta">Google Doc</div></div>
+              <i class="ti ti-external-link file-arrow"></i>
+            </a>
+            <a class="file-item" href="#" target="_blank">
+              <div class="file-icon c-blue"><i class="ti ti-file-text"></i></div>
+              <div class="file-info"><div class="file-name">Supervisee Evaluation Form</div><div class="file-meta">Google Form</div></div>
+              <i class="ti ti-external-link file-arrow"></i>
+            </a>
+            <a class="file-item" href="#" target="_blank">
+              <div class="file-icon c-blue"><i class="ti ti-file-text"></i></div>
+              <div class="file-info"><div class="file-name">Supervision Agreement Template</div><div class="file-meta">Google Doc</div></div>
+              <i class="ti ti-external-link file-arrow"></i>
+            </a>
+          </div>
+        </div>
+        <div class="folder-group">
+          <button class="folder-header" onclick="toggleFolder(this)">
+            <i class="ti ti-folder"></i>
+            <span class="folder-name">Leadership Trainings</span>
+            <span class="folder-count">2 files</span>
+            <i class="ti ti-chevron-right folder-chevron"></i>
+          </button>
+          <div class="folder-files">
+            <a class="file-item" href="#" target="_blank">
+              <div class="file-icon c-purple"><i class="ti ti-player-play"></i></div>
+              <div class="file-info"><div class="file-name">Ethical Supervision Practices</div><div class="file-meta">Video · 50 min</div></div>
+              <i class="ti ti-external-link file-arrow"></i>
+            </a>
+            <a class="file-item" href="#" target="_blank">
+              <div class="file-icon c-purple"><i class="ti ti-player-play"></i></div>
+              <div class="file-info"><div class="file-name">Documenting Supervisory Hours (Licensure)</div><div class="file-meta">Video · 25 min</div></div>
+              <i class="ti ti-external-link file-arrow"></i>
+            </a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+</div><!-- /main -->
+
+<script>
+  // Date in topbar
+  document.getElementById("topbar-date").textContent = new Date().toLocaleDateString("en-US", { weekday:"long", month:"long", day:"numeric", year:"numeric" });
+
+  // Department switching
+  function showDept(id, btn) {
+    document.querySelectorAll(".dept-page").forEach(p => p.classList.remove("active"));
+    document.querySelectorAll(".dept-tab").forEach(b => b.classList.remove("active"));
+    document.getElementById("dept-" + id).classList.add("active");
+    btn.classList.add("active");
+  }
+
+  // Folder accordion
+  function toggleFolder(btn) {
+    btn.classList.toggle("open");
+    const files = btn.nextElementSibling;
+    files.classList.toggle("open");
+  }
+</script>
+</body>
+</html>
